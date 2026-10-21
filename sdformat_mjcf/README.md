@@ -102,6 +102,8 @@ are converted to one OBJ per material, together with their textures (PNG). The
 SDFormat `<scale>` becomes the `scale` of the MJCF mesh. Textures in other
 image formats such as JPEG are converted to PNG.
 
+The exported MJCF loads and steps in MuJoCo 3.8 and 3.12 (validated 2026-10-21).
+
 To run the MJCF file in Mujoco, download a Mujoco release from https://github.com/deepmind/mujoco/releases,
 extract the contents and run
 
