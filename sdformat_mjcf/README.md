@@ -46,7 +46,7 @@ Use the commnad line tool `sdf2mjcf`:
 usage: sdf2mjcf [-h] [--model-path DIR] [--mesh-inertia-shell] [--use-quat]
                 [--max-friction MAX_FRICTION] [--plane-as-box]
                 [--convex-decomposition] [--coacd-threshold THRESHOLD]
-                [--no-cache]
+                [--no-cache] [--max-hull-vertices N]
                 input_file output_file
 
 positional arguments:
@@ -75,6 +75,12 @@ optional arguments:
   --coacd-threshold THRESHOLD
                         CoACD concavity threshold (default: 0.05). Lower is
                         more precise.
+  --no-cache            Do not read or write the on-disk cache of convex
+                        decompositions.
+  --max-hull-vertices N
+                        Set maxhullvert on collision meshes, so MuJoCo keeps
+                        at most N vertices in each convex hull (PhysX's
+                        default is 64). Default: no limit.
 ```
 
 MuJoCo collides meshes as their convex hull, so a concave collision mesh such
@@ -84,6 +90,12 @@ non-convex collision mesh into several hulls (one geom each, named
 only applies to collisions, not visuals. Results are cached in
 `$SDFORMAT_MJCF_CACHE_DIR` (default `~/.cache/sdformat_mjcf/coacd`), keyed by
 the mesh contents and settings; `--no-cache` bypasses the cache.
+
+Hulls with hundreds of vertices give MuJoCo wrong mesh-mesh contacts: a book
+on a table whose top hull had 302 vertices rested 10 mm inside it (MuJoCo 3.8,
+multiccd on; more `ccd_iterations` did not help). `--max-hull-vertices 64`
+sets `maxhullvert` on every collision mesh, decomposed or not, and the book
+rests on the top. Visual meshes are not changed.
 
 Meshes and textures are written to an `assets` directory next to the output
 file, which the generated MJCF references through `meshdir` and `texturedir`.

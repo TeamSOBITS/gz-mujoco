@@ -55,7 +55,7 @@ def sdformat_file_to_mjcf(input_file, output_file, model_paths=None,
                           mesh_inertia_shell=False, use_quat=False,
                           max_friction=1.0, plane_as_box=False,
                           convex_decomposition=False, coacd_threshold=0.05,
-                          coacd_cache=True):
+                          coacd_cache=True, max_hull_vertices=None):
     """
     Loads an SDFormat input file and converts to MJCF.
     :param str input_file: Path to input SDFormat Model or World file
@@ -75,6 +75,8 @@ def sdformat_file_to_mjcf(input_file, output_file, model_paths=None,
     hulls with CoACD (`pip install coacd`).
     :param float coacd_threshold: CoACD concavity threshold.
     :param bool coacd_cache: Reuse decompositions cached on disk.
+    :param int max_hull_vertices: (Optional) `maxhullvert` of collision
+    meshes; MuJoCo's default (no limit) when None.
     """
     su.options.mesh_inertia_shell = mesh_inertia_shell
     su.options.use_quat = use_quat
@@ -84,6 +86,9 @@ def sdformat_file_to_mjcf(input_file, output_file, model_paths=None,
     su.options.convex_decomposition = convex_decomposition
     su.options.coacd_threshold = coacd_threshold
     su.options.coacd_cache = coacd_cache
+    if max_hull_vertices is not None and max_hull_vertices < 4:
+        raise ValueError("max_hull_vertices must be at least 4")
+    su.options.max_hull_vertices = max_hull_vertices
     paths = su.collect_model_paths(model_paths)
     su.set_model_paths(paths)
     # The global config is not honored by `Root.load` in the Python bindings.

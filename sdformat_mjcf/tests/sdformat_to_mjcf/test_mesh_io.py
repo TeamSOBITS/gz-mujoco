@@ -17,6 +17,7 @@ import os
 import tempfile
 import unittest
 from unittest import mock
+import xml.etree.ElementTree as ET
 
 import numpy as np
 import trimesh
@@ -320,6 +321,27 @@ class ConvexDecompositionTest(unittest.TestCase):
     def test_convex_mesh_is_not_split(self):
         physics = self.convert("box.stl", "--convex-decomposition")
         self.assertEqual(1, physics.model.nmesh)
+
+    def mesh_attrs(self):
+        out = os.path.join(self.tmp.name, "out", "m.xml")
+        return [m.get("maxhullvert") for m in ET.parse(out).iter("mesh")]
+
+    def test_max_hull_vertices(self):
+        trimesh.creation.icosphere(subdivisions=3).export(
+            os.path.join(self.tmp.name, "sphere.stl"))
+        physics = self.convert("sphere.stl", "--max-hull-vertices", "16")
+        self.assertEqual(["16"], self.mesh_attrs())
+        # MuJoCo keeps at most 16 vertices in the hull (642 without).
+        self.assertLessEqual(physics.model.mesh_graph[physics.model.mesh_graphadr[0]], 16)
+        self.convert("u.stl", "--convex-decomposition", "--coacd-threshold",
+                     "0.1", "--max-hull-vertices", "16")
+        attrs = self.mesh_attrs()
+        self.assertGreater(len(attrs), 1)
+        self.assertEqual({"16"}, set(attrs))
+
+    def test_max_hull_vertices_default_is_unset(self):
+        self.convert("u.stl")
+        self.assertEqual([None], self.mesh_attrs())
 
 
 if __name__ == "__main__":

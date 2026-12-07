@@ -49,6 +49,8 @@ class ConversionOptions:
     coacd_threshold = 0.05
     # Keep convex decompositions on disk between runs.
     coacd_cache = True
+    # `maxhullvert` of collision meshes (None: MuJoCo's default, no limit).
+    max_hull_vertices = None
 
 
 options = ConversionOptions()

@@ -59,6 +59,12 @@ def main(argv=None):
                         help="Do not read or write the on-disk cache of "
                         "convex decompositions ($SDFORMAT_MJCF_CACHE_DIR or "
                         "~/.cache/sdformat_mjcf/coacd).")
+    parser.add_argument("--max-hull-vertices", type=int, default=None,
+                        help="Set maxhullvert on collision meshes, so MuJoCo "
+                        "keeps at most this many vertices in each convex "
+                        "hull (PhysX's default is 64). Large hulls give "
+                        "MuJoCo wrong mesh-mesh contacts: objects sink into "
+                        "them. Default: no limit.")
 
     args = parser.parse_args(argv)
     return sdformat_file_to_mjcf(args.input_file, args.output_file,
@@ -70,7 +76,8 @@ def main(argv=None):
                                  convex_decomposition=(
                                      args.convex_decomposition),
                                  coacd_threshold=args.coacd_threshold,
-                                 coacd_cache=not args.no_cache)
+                                 coacd_cache=not args.no_cache,
+                                 max_hull_vertices=args.max_hull_vertices)
 
 
 if __name__ == "__main__":

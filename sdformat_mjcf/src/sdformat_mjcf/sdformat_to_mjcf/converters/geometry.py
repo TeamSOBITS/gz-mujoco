@@ -132,6 +132,8 @@ def _add_mesh_geoms(body, name, pose, mesh_shape, visual):
     mesh_args = {"scale": scale}
     if visual and su.options.mesh_inertia_shell:
         mesh_args["inertia"] = "shell"
+    if not visual and su.options.max_hull_vertices:
+        mesh_args["maxhullvert"] = su.options.max_hull_vertices
     base = su.asset_stem(owner, path)
     kind = "" if visual else "_collision"
 
